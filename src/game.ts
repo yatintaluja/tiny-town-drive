@@ -1,4 +1,4 @@
-// Tiny Town Drive 3D, NCR edition. Small software 3D renderer on canvas. Play money only, nothing violent.
+// Tiny Town Drive 3D, small-town edition. Small software 3D renderer on canvas. Play money only, nothing violent.
 // Road geometry: (c) OpenStreetMap contributors (ODbL), simplified, 1 metre = 6 game units. Everything else is original.
 import { KN } from './citymap-nodes';
 import { KE } from './citymap-edges';
@@ -96,10 +96,10 @@ const EMOJI: Record<string, string> = { H: '🏥', F: '🍕', G: '⛽', W: '🛕
 const KCOL: Record<string, string> = { H: '#ff8f9a', F: '#ffb347', G: '#7fd1ff', W: '#ffd98a', S: '#a0e07a', B: '#b9a3ff', M: '#ffa3d1', P: '#9be6c5', C: '#ff9a62', K: '#ffc2e3', T: '#9ec9ff', R: '#8fdc8f' };
 export const POIS: Poi[] = KP.map(([name, x, y, k, node]) => ({ name, x, y, k, node, emoji: EMOJI[k] || '📍' }));
 const AIR = { x: 26689, y: -18905 };
-POIS.push({ name: 'NCR Flying Club (airfield)', x: AIR.x, y: AIR.y, k: 'A', node: (() => { let b = 0, bd = 1e18; for (let i = 0; i < NN; i++) { const d = (nx[i] - AIR.x) ** 2 + (ny[i] - AIR.y) ** 2; if (d < bd) { bd = d; b = i; } } return b; })(), emoji: '✈️' } as any);
+POIS.push({ name: 'Flying Club (airfield)', x: AIR.x, y: AIR.y, k: 'A', node: (() => { let b = 0, bd = 1e18; for (let i = 0; i < NN; i++) { const d = (nx[i] - AIR.x) ** 2 + (ny[i] - AIR.y) ** 2; if (d < bd) { bd = d; b = i; } } return b; })(), emoji: '✈️' } as any);
 // Two landmarks that are not in the map data. Positions are in the same local game units as
 // everything else; nothing here refers to a real latitude or longitude.
-for (const [nm, px, py, em] of [['NCR Railway Station', -12346, -5772, '🚉'], ['Chinar Medical College', 394, -7636, '🏥']] as [string, number, number, string][]) {
+for (const [nm, px, py, em] of [['Central Railway Station', -12346, -5772, '🚉'], ['Chinar Medical College', 394, -7636, '🏥']] as [string, number, number, string][]) {
     let b = 0, bd = 1e18; for (let i = 0; i < NN; i++) { const d = (nx[i] - px) ** 2 + (ny[i] - py) ** 2; if (d < bd) { bd = d; b = i; } }
     POIS.push({ name: nm, x: px, y: py, k: 'T', node: b, emoji: em } as any);
 }
@@ -108,7 +108,7 @@ const SX = nx[SPAWN_NODE], SY = ny[SPAWN_NODE];
 
 const VILLA_DEFS: [string, number, number, string, number][] = [
     ['Sunny Cottage', 120, 1, '🏡', 700], ['Mango Manor', 400, 2, '🥭', 1800], ['Rocket House', 900, 3, '🚀', 3200], ['Tiger Lodge', 1800, 4, '🐯', 5000],
-    ['Ocean View Villa', 3500, 5, '🌊', 8000], ['Cloud Castle', 6000, 6, '🏰', 12000], ['Moon Tower', 10000, 8, '🌙', 17000], ['NCR Palace', 20000, 10, '👑', 24000],
+    ['Ocean View Villa', 3500, 5, '🌊', 8000], ['Cloud Castle', 6000, 6, '🏰', 12000], ['Moon Tower', 10000, 8, '🌙', 17000], ['Palace', 20000, 10, '👑', 24000],
 ];
 export const VILLAS: Villa[] = VILLA_DEFS.map(([name, price, minLevel, emoji, dist], k) => {
     let best = SPAWN_NODE, bd = 1e12;
@@ -421,7 +421,7 @@ export function startGame(canvas: HTMLCanvasElement, input: Input, opts: Opts): 
             () => { const a = pick(POIS.filter(q => q.k === 'M' || q.k === 'K').concat(POIS.slice(0, 3))), b = pick(VILLAS); return mk('grocery', `Groceries for ${b.name}`, '🛒', [legFromPoi(a, '🛒'), legFromPoint(b.x, b.y, b.name, '🏠')], 1); },
             () => { const a = nearAny(), b = far(a, 600, 3500); return mk('balloon', `Balloons for ${b.name}`, '🎈', [legFromPoi(a, '🎈'), legFromPoi(b, '🎉')], 1); },
             () => { const px2 = p.x + rnd(-1500, 1500), py2 = p.y + rnd(-1500, 1500), who = pick(['Little Tara', 'Grandpa Joe', 'Mr Banana', 'Tiny Tim', 'Auntie Mango']), b = far({ x: px2, y: py2 }, 1500, 5500); return mk('taxi', `Taxi for ${who}`, '🚕', [legFromPoint(px2, py2, `${who} is waiting`, '🧒'), legFromPoi(b, '🏁')], 2, 1.2); },
-            () => { const rs = POIS.find(q => /Railway/.test(q.name)); if (!rs) return mk('taxi', 'Taxi fare', '🚕', [legFromPoint(p.x + 300, p.y, 'Passenger', '🧒'), legFromPoint(p.x + 1800, p.y, 'Drop-off', '🏁')], 1, 1.2); const b = far(rs, 800, 6500); return mk('taxi', `Taxi: ${rs.name} to ${b.name}`, '🚕', [legFromPoi(rs, '🧳'), legFromPoi(b, '🏁')], 1, 1.2, false, 'Made-up NCR-style places. Smooth ride = tip!'); },
+            () => { const rs = POIS.find(q => /Railway/.test(q.name)); if (!rs) return mk('taxi', 'Taxi fare', '🚕', [legFromPoint(p.x + 300, p.y, 'Passenger', '🧒'), legFromPoint(p.x + 1800, p.y, 'Drop-off', '🏁')], 1, 1.2); const b = far(rs, 800, 6500); return mk('taxi', `Taxi: ${rs.name} to ${b.name}`, '🚕', [legFromPoi(rs, '🧳'), legFromPoi(b, '🏁')], 1, 1.2, false, 'Made-up town-style places. Smooth ride = tip!'); },
             () => { const rs = POIS.find(q => /Medical College/.test(q.name)), a = nearAny(); if (!rs) return mk('taxi', 'Rickshaw fare', '🛺', [legFromPoint(p.x - 300, p.y, 'Passenger', '🧒'), legFromPoint(p.x - 1500, p.y + 500, 'Drop-off', '🏁')], 1, 1.1); return mk('taxi', `Rickshaw: ${a.name} to ${rs.name}`, '🛺', [legFromPoi(a, '🧒'), legFromPoi(rs, '🏁')], 1, 1.1, false, 'Smooth ride = tip!'); },
             () => { const a = pick(POIS.filter(q => q.k === 'F').concat(POIS.slice(0, 2))), b = far(a, 700, 3500); return mk('icecream', `Ice cream to ${b.name}`, '🍦', [legFromPoi(a, '🍦'), legFromPoi(b, '😋')], 2, 1.3, false, 'Be quick, it melts!'); },
             () => { const pts: Leg[] = []; let cur = { x: p.x, y: p.y }; for (let i = 0; i < 4; i++) { const ang = rnd(0, 6.28), d = rnd(500, 1000); const l = legFromPoint(cur.x + Math.cos(ang) * d, cur.y + Math.sin(ang) * d, `Checkpoint ${i + 1}`, '🏁'); pts.push(l); cur = { x: l.x, y: l.y }; } return mk('race', 'Checkpoint race', '🏎️', pts, 4, 1.6, false, 'Hit all four flags'); },
@@ -941,7 +941,7 @@ export function startGame(canvas: HTMLCanvasElement, input: Input, opts: Opts): 
         flying() { return flying; },
         auto() { return auto; },
         setAuto(on: boolean) { if (!on) { auto = false; return 'off'; } if (walking || flying) return 'no'; if (!(wayNext || dest || (job && job.legs[leg]))) { const p0 = me(); const c = POIS.filter(q => { const d = Math.hypot(q.x - p0.x, q.y - p0.y); return d > 600; }).sort((a, b) => Math.hypot(a.x - p0.x, a.y - p0.y) - Math.hypot(b.x - p0.x, b.y - p0.y)).slice(0, 6); const pk = c[Math.floor(Math.random() * c.length)]; if (!pk) return 'nodest'; dest = { x: pk.x, y: pk.y, label: pk.name }; startRoute(); routeT = 2; say('Auto-drive to ' + pk.name); } if (!routePts.length) startRoute(); auto = true; autoUT = 0; stuckT = 0; revT = 0; autoStucks = 0; autoWhy = 'driving'; say('Auto-drive on. Touch the controls to take over'); return 'on'; },
-        toggleFly() { if (flying) { if (alt > 5) { say('Land first: hold STOP to go down'); return 'air'; } flying = false; veh.v = 0; say('Parked the plane'); return 'ground'; } if (walking) { say('Get in the car first'); return 'no'; } if (Math.hypot(veh.x - AIR.x, veh.y - AIR.y) > 4200) { dest = { x: AIR.x, y: AIR.y, label: 'NCR Flying Club' }; startRoute(); auto = true; wantFly = true; say('Auto-driving to the airfield, then plane time!'); return 'drive'; } startPlane(); return 'plane'; },
+        toggleFly() { if (flying) { if (alt > 5) { say('Land first: hold STOP to go down'); return 'air'; } flying = false; veh.v = 0; say('Parked the plane'); return 'ground'; } if (walking) { say('Get in the car first'); return 'no'; } if (Math.hypot(veh.x - AIR.x, veh.y - AIR.y) > 4200) { dest = { x: AIR.x, y: AIR.y, label: 'Flying Club' }; startRoute(); auto = true; wantFly = true; say('Auto-driving to the airfield, then plane time!'); return 'drive'; } startPlane(); return 'plane'; },
         tourFlight() { if (walking) { say('Get in the car first'); return 'no'; } wantTour = true; if (!flying) { const r = this.toggleFly(); if (r === 'drive') return r; } if (flying && !tour) tour = POIS.slice().sort(() => Math.random() - 0.5).slice(0, 5).map(q => ({ x: q.x, y: q.y })); return 'tour'; },
         takeNearbyCar() { const p = me(); let b: Npc | null = null, bd = 450; for (const n of npcs) { const d = Math.hypot(n.x - p.x, n.y - p.y); if (!n.sneaky && d < bd) { bd = d; b = n; } } if (!b) return null; const col = b.color; npcs.splice(npcs.indexOf(b), 1); npcs.push(spawnNpc()); veh.x = b.x; veh.y = b.y; veh.a = b.a; veh.v = 0; walking = false; camA = veh.a; say('Your new ride!'); return col; },
         setTuning(t: Partial<Tuning>) { if (t.sound != null) soundOn = t.sound; if (t.steer != null) tune.steer = t.steer; if (t.cam != null) tune.cam = t.cam; if (t.weather != null) tune.wx = t.weather; if (t.music != null) tune.music = t.music; if (t.haze != null) tune.haze = t.haze; if (t.wind != null) tune.wind = t.wind; if (t.mode != null) tune.mode = t.mode; if (t.night != null) tune.night = t.night; if (t.quality != null) { tune.q = t.quality; if (t.quality === 'low') { qual = 0.62; RS = 0.65; } else if (t.quality === 'high') { qual = 1; RS = 1; } } },
