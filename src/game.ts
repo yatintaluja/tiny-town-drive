@@ -558,7 +558,12 @@ export function startGame(canvas: HTMLCanvasElement, input: Input, opts: Opts): 
             // Steering has inertia now: the yaw rate eases toward the target instead of snapping,
             // so a flick of the stick rolls the car into the turn rather than teleporting its nose.
             const sp = Math.min(1, Math.abs(veh.v) / 140);
-            const targetYaw = steerIn * (2.5 / (1 + Math.abs(veh.v) / 600)) * sp * Math.sign(veh.v || 1);
+            let targetYaw = steerIn * (2.5 / (1 + Math.abs(veh.v) / 600)) * sp * Math.sign(veh.v || 1);
+            // A car has a tightest turn, so the yaw rate is capped at v / 120 (about three car
+            // lengths). Below roughly 220 units per second that cap is what stops the car spinning
+            // inside its own length on a full stick; above it the cap never binds.
+            const yawCap = Math.abs(veh.v) / 120;
+            if (targetYaw > yawCap) targetYaw = yawCap; else if (targetYaw < -yawCap) targetYaw = -yawCap;
             yawRate += (targetYaw - yawRate) * Math.min(1, dt * 7);
             if (Math.abs(yawRate) < 0.0004) yawRate = 0;
             veh.a += yawRate * dt;
@@ -964,4 +969,3 @@ export function drawStaticMap(canvas: HTMLCanvasElement, cxw: number, cyw: numbe
     c.translate(me.x, me.y); c.rotate(me.a + Math.PI / 2); c.fillStyle = '#3a86ff'; c.strokeStyle = '#fff'; c.lineWidth = 2.5 * px; c.beginPath(); c.moveTo(0, -13 * px); c.lineTo(9 * px, 10 * px); c.lineTo(0, 5 * px); c.lineTo(-9 * px, 10 * px); c.closePath(); c.fill(); c.stroke();
     c.restore();
 }
-
