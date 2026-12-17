@@ -27,7 +27,7 @@ export type Snapshot = { dest: { x: number; y: number; label: string } | null; x
 export type GameHandle = {
     stop: () => void; honk: () => void; setPaused: (p: boolean) => void; genJobs: (level: number) => Job[]; accept: (j: Job) => void; cancelJob: () => void;
     soundTest: () => string; dbg: () => any; autoInfo: () => { on: boolean; why: string }; snapshot: () => Snapshot; toggleFoot: () => string; swapVehicle: () => void; teleport: (x: number, y: number) => void; fanfare: (t: string) => void; walking: () => boolean; setTuning: (t: Partial<Tuning>) => void; takeNearbyCar: () => string | null; tourFlight: () => string; setAuto: (on: boolean) => string; auto: () => boolean; toggleFly: () => string; flying: () => boolean;
-    setDest: (x: number, y: number, label: string) => void; clearDest: () => void; quality: () => number;
+    setDest: (x: number, y: number, label: string) => void; clearDest: () => void; quality: () => number; hudMap: () => { x: number; y: number; r: number };
 };
 export type Tuning = { sound: boolean; steer: number; quality: string; cam: number; weather: string; night: boolean; music: boolean; mode: string; haze: number; wind: number };
 let soundOn = true;
@@ -719,7 +719,12 @@ export function startGame(canvas: HTMLCanvasElement, input: Input, opts: Opts): 
     }
 
     function drawHudMap() {
-        const r = 52, mx = W - r - 14, my = 112, span = 2000, p = me();
+        // The tool buttons live in the top-right corner of the stage, so a map pinned
+        // to that corner had its middle, which is the player, painted underneath them.
+        // A narrow canvas gets a slightly smaller map tucked left of the buttons and
+        // clear of the top banner instead.
+        const narrow = W < 520;
+        const r = narrow ? 44 : 52, mx = W - r - (narrow ? 70 : 14), my = narrow ? 120 : 112, span = 2000, p = me();
         const ss = Math.min(2, (window.devicePixelRatio || 1) * qual);
         const tg = currentTarget();
         const sig = (tg ? tg.x + ',' + tg.y : '') + '|' + routePts.length + '|' + Math.round(ss * 100) + '|' + opts.getHomes().join(',');
@@ -871,6 +876,10 @@ export function startGame(canvas: HTMLCanvasElement, input: Input, opts: Opts): 
         if (honkT > 0) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 26px system-ui, sans-serif'; c.fillStyle = '#fff'; c.strokeStyle = '#d9486a'; c.lineWidth = 5; const txt = def.shape === 'police' && !walking ? 'WEE-OOO WEE-OOO!' : walking ? 'HELLO!' : ['BEEP BEEP!', 'MOO!', 'QUACK!', 'BOING!', 'MEOW!'][(honkI + 4) % 5]; c.globalAlpha = Math.min(1, honkT * 2); c.strokeText(txt, W / 2, H * 0.34); c.fillText(txt, W / 2, H * 0.34); c.globalAlpha = 1; }
 
         const W0 = W, H0 = H, hs = H < 450 ? 0.72 : 1; if (hs < 1) { c.save(); c.scale(hs, hs); W = W0 / hs; H = H0 / hs; }
+        // The map goes down before the arrow, the distance and the turn pill: on a phone
+        // those sit over its edge, and a number a driver is reading must not be painted
+        // over by a map.
+        drawHudMap();
         const tgt = currentTarget();
         if (tgt) {
             const aim = wayNext && Math.hypot(tgt.x - p.x, tgt.y - p.y) > 300 ? wayNext : tgt;
@@ -881,7 +890,6 @@ export function startGame(canvas: HTMLCanvasElement, input: Input, opts: Opts): 
             const dm = Math.round(Math.hypot(tgt.x - p.x, tgt.y - p.y) / 6); c.fillText(dm >= 1000 ? (dm / 1000).toFixed(1) + ' km' : dm + ' m', W / 2, 152);
             const nt = nextTurn(p.x, p.y); if (nt) { const m2 = Math.round(nt.dist / 6 / 10) * 10; c.fillStyle = 'rgba(35,48,61,.88)'; c.beginPath(); c.roundRect(W / 2 - 80, 164, 160, 30, 15); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px system-ui, sans-serif'; c.fillText((nt.dir > 0 ? '↱ Turn right in ' : '↰ Turn left in ') + (m2 < 20 ? 'now' : m2 + ' m'), W / 2, 180); } else if (routePts.length > 3) { c.fillStyle = 'rgba(35,48,61,.88)'; c.beginPath(); c.roundRect(W / 2 - 60, 164, 120, 30, 15); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px system-ui, sans-serif'; c.fillText('⬆ Go straight', W / 2, 180); }
         }
-        drawHudMap();
         const [lv, xpIn, xpNeed] = opts.getXp();
         c.fillStyle = 'rgba(255,255,255,.93)'; c.beginPath(); c.roundRect(10, 10, W - 20, 62, 16); c.fill();
         c.fillStyle = '#23303d'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = '700 17px system-ui, sans-serif';
@@ -948,6 +956,13 @@ export function startGame(canvas: HTMLCanvasElement, input: Input, opts: Opts): 
         setDest(x: number, y: number, label: string) { dest = { x, y, label }; startRoute(); routeT = 2; },
         clearDest() { dest = null; if (!job) { routePts = []; wayNext = null; } },
         quality() { return qual; },
+        // Computed from the canvas as it is laid out now, not from the last frame:
+        // a test asks where the map belongs, and the answer must not depend on
+        // whether a redraw happened since the stage was sized.
+        hudMap() {
+            const w = canvas.clientWidth || W, narrow = w < 520, r = narrow ? 44 : 52;
+            return { x: w - r - (narrow ? 70 : 14), y: narrow ? 120 : 112, r };
+        },
     };
 }
 

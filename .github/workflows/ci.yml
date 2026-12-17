@@ -35,3 +35,9 @@ jobs:
       - name: Build the page
         run: npm run build
 
+      - name: Install Chromium for the phone test
+        run: npx playwright install --with-deps chromium
+
+      - name: Phone test against the shipped page
+        run: npm test
+

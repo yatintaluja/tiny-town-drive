@@ -209,3 +209,20 @@ html[data-short="1"] .td-menucard { max-height: calc(100% - 4px); overflow-y: au
 /* The toolbar list must end above the drive pads: when it ran over them the last row
    (Exit) sat under the GO pad, so a tap on Exit pressed GO instead. */
 .td-bar2 { max-height: calc(100% - 210px) !important; bottom: auto !important; }
+
+/* Phone: fourteen tools stacked in a vertical strip ran off the bottom of the stage,
+   and the ones that stayed sat on top of the minimap. Lay them out as a wrapped row
+   under the top banner so every one of them is reachable with a thumb. */
+@media (max-width: 520px) {
+  .td-stage .td-bar2:not(.is-collapsed) {
+    top: 74px !important; left: 8px !important; right: 8px !important;
+    flex-direction: row !important; flex-wrap: wrap !important;
+    align-items: flex-start !important; justify-content: flex-start !important;
+    gap: 6px !important; max-width: none !important;
+    max-height: calc(100% - 96px) !important; overflow-y: auto !important;
+    /* an open menu reads as a menu: a panel behind the buttons, so the tools
+       covering the game underneath looks deliberate rather than broken */
+    background: rgba(20,30,45,.55); border-radius: 16px; padding: 6px !important;
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+}
