@@ -81,7 +81,7 @@ check('D-09', 'level thresholds are strictly increasing', lvNums.length > 5 && l
 
 // --- the shipped page points at files that exist --------------------------
 const html = read('build/index.html');
-const refs = [...html.matchAll(/(?:src|href)="\.\/([^"]+)"/g)].map(m => m[1]);
+const refs = [...html.matchAll(/(?:src|href)="\.\/([^"]+)"/g)].map(m => m[1].split('?')[0]);
 check('D-10', 'build/index.html references files', refs.length >= 2, refs.join(', '));
 check('D-11', 'every referenced file exists in build/', refs.every(f => fs.existsSync(path.join('build', f))));
 
@@ -98,11 +98,11 @@ check('TTD-25', 'no server save route in the sources', !/save-to-server|\/api\/s
 // the steering model has to cap the yaw rate at v / R_MIN. This reads the numbers straight out
 // of src/game.ts and computes the turn radius the model actually produces at 34 km/h, the speed
 // a phone player reaches on grass, which is where the "car only rotates" report came from.
-const yawLine = (game.match(/const targetYaw = [^\n]*/) || [''])[0];
+const yawLine = (game.match(/(?:const|let) targetYaw = [^\n]*/) || [''])[0];
 const spLine = (game.match(/const sp = Math\.min\(1, Math\.abs\(veh\.v\) \/ (\d+)\)/) || [])[1];
 const gainM = yawLine.match(/\(([\d.]+) \/ \(1 \+ Math\.abs\(veh\.v\) \/ (\d+)\)\)/);
-const capM = game.match(/const R_MIN = (\d+(?:\.\d+)?)/);
-const capUsed = /const yawCap = Math\.abs\(veh\.v\) \/ R_MIN/.test(game) && /Math\.max\(-yawCap, Math\.min\(yawCap,/.test(yawLine);
+const capM = game.match(/const yawCap = Math\.abs\(veh\.v\) \/ (\d+(?:\.\d+)?)/);
+const capUsed = !!capM && /if \(targetYaw > yawCap\) targetYaw = yawCap; else if \(targetYaw < -yawCap\) targetYaw = -yawCap;/.test(game);
 const KMH = 34, v34 = KMH / 0.36;
 let radius = null;
 if (spLine && gainM) {
