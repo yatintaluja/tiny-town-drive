@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# build output (build/ is committed on purpose: it is the runnable page)
+dist/
+*.tsbuildinfo
+
+# environment
+.env
+.env.*
+!.env.example
+
+# editors and OS
+.DS_Store
+.vscode/
+.idea/
+
+# logs
+*.log
+npm-debug.log*

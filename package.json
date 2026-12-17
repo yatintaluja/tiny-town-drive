@@ -1,0 +1,26 @@
+{
+  "name": "tiny-town-drive",
+  "version": "1.1.0",
+  "private": true,
+  "description": "A kid-safe 3D driving game on the real street layout of an Indian city",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 8000",
+    "serve": "npx --yes serve build -l 8000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  }
+}

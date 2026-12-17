@@ -1,0 +1,2 @@
+export const STREETS: [string, number, number][] = [["Gyan Vihar Colony Road", -20614, -9158], ["Mohan-Vasant Marg", 12261, 12333], ["Purana Trunk Road", 6369, -16064], ["Shanti Marg", 1683, 1624], ["Vasant- Mohan Road", 12385, 12363], ["Purana Trunk Road Flyover", -2094, 19717], ["Flyover", -13053, 5680], ["Kunj Vihar Road", 1135, -3493], ["Kunalpura Road", 866, -2723], ["Residential Road", 6041, 12142], ["Nidhi Main Road", -5940, -10235], ["Kirti Road", 2387, -6299], ["Kiran Road", 2570, -6280], ["Vasant- Lavanya Highway", -4860, -22286]];
+
