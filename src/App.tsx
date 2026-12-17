@@ -76,7 +76,7 @@ const GOALS: Goal[] = [
     { id: 'g12', text: 'Buy 3 clothes or accessories', target: 3, reward: 60, val: s => s.owned.filter(i => i !== 'tee').length },
     { id: 'g13', text: 'Make a pretend phone call', target: 1, reward: 20, val: s => s.stats.calls || 0 },
     { id: 'g14', text: 'Win a mini-game', target: 1, reward: 30, val: s => s.stats.mg || 0 },
-    { id: 'g15', text: 'Visit 5 places in NCR', target: 5, reward: 100, val: s => s.visits.length },
+    { id: 'g15', text: 'Visit 5 places in town', target: 5, reward: 100, val: s => s.visits.length },
     { id: 'g16', text: 'Own 3 houses', target: 3, reward: 500, val: s => s.homes.length },
 ];
 
@@ -136,12 +136,12 @@ const PLAY = typeof location !== 'undefined' && location.href.includes('play=1')
 type Mission = { text: string; key: string; target: number; abs?: boolean };
 type Chapter = { title: string; emoji: string; story: string; missions: Mission[]; reward: number };
 const CHAPTERS: Chapter[] = [
-    { title: 'Hello, NCR!', emoji: '🤖', story: 'Zippy the robot is new in town. Help Zippy learn the roads by driving around and collecting shiny stars.', missions: [{ text: 'Collect 5 stars', key: 'stars', target: 5 }, { text: 'Drive 800 m', key: 'driven', target: 800 }], reward: 60 },
-    { title: 'Pizza party', emoji: '🍕', story: 'Everyone in NCR is hungry! Open the phone, take a pizza job and bring the pizza while it is warm.', missions: [{ text: 'Deliver 2 pizzas', key: 'pizza', target: 2 }, { text: 'Finish 3 jobs', key: 'jobs', target: 3 }], reward: 100 },
+    { title: 'Hello, town!', emoji: '🤖', story: 'Zippy the robot is new in town. Help Zippy learn the roads by driving around and collecting shiny stars.', missions: [{ text: 'Collect 5 stars', key: 'stars', target: 5 }, { text: 'Drive 800 m', key: 'driven', target: 800 }], reward: 60 },
+    { title: 'Pizza party', emoji: '🍕', story: 'Everyone in town is hungry! Open the phone, take a pizza job and bring the pizza while it is warm.', missions: [{ text: 'Deliver 2 pizzas', key: 'pizza', target: 2 }, { text: 'Finish 3 jobs', key: 'jobs', target: 3 }], reward: 100 },
     { title: 'Parcel day', emoji: '📦', story: 'Captain Whiskers the cat has parcels and groceries for the neighbours. Can you help?', missions: [{ text: 'Deliver 2 parcels', key: 'parcel', target: 2 }, { text: 'Deliver 1 grocery bag', key: 'grocery', target: 1 }], reward: 150 },
     { title: 'A home of your own', emoji: '🏠', story: 'You have earned coins! Save up and buy Sunny Cottage from the Homes app.', missions: [{ text: 'Own a house', key: 'homes', target: 1, abs: true }], reward: 200 },
     { title: 'The cheeky cake car', emoji: '🍰', story: 'A silly cake car is zooming around town. Take the police car for a fun chase. Nobody gets hurt, just catch it for a high five.', missions: [{ text: 'Catch the cake car once', key: 'caught', target: 1 }], reward: 200 },
-    { title: 'NCR explorer', emoji: '🗺️', story: 'Last chapter! Visit new places around town and grow to level 3. Then you are a real NCR explorer.', missions: [{ text: 'Visit 5 places', key: 'visits', target: 5, abs: true }, { text: 'Reach level 3', key: 'level', target: 3, abs: true }], reward: 300 },
+    { title: 'Town explorer', emoji: '🗺️', story: 'Last chapter! Visit new places around town and grow to level 3. Then you are a real town explorer.', missions: [{ text: 'Visit 5 places', key: 'visits', target: 5, abs: true }, { text: 'Reach level 3', key: 'level', target: 3, abs: true }], reward: 300 },
 ];
 type App = 'home' | 'story' | 'jobs' | 'map' | 'shop' | 'paint' | 'style' | 'goals' | 'calls' | 'games' | 'homes';
 const APPS: [App, string, string][] = [['jobs', '💼', 'Jobs'], ['map', '🗺️', 'Map'], ['shop', '🛍️', 'Shop'], ['paint', '🎨', 'Paint'], ['style', '🧑‍🎤', 'Style'], ['goals', '✅', 'Goals'], ['calls', '📞', 'Calls'], ['games', '🎮', 'Games'], ['homes', '🏠', 'Homes'], ['story', '📖', 'Story']];
@@ -190,7 +190,7 @@ function MapApp({ handle, homes, onGo }: { handle: React.MutableRefObject<GameHa
         <div className="td-search"><input className="td-input" placeholder="Search a place or address" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') search(); }} aria-label="Search place or address" /><button type="button" className="td-btn td-buy" style={{ width: 84 }} onClick={search}>{busy ? '...' : 'Search'}</button></div>
         {msg && <p className="td-small">{msg}</p>}
         {res.length > 0 && <div className="td-list" style={{ marginBottom: 8 }}>{res.map((h, i) => <div key={i} className="td-row" style={{ minHeight: 44 }}><button type="button" className="td-link" onClick={() => place(h)}>{h.label}</button><button type="button" className="td-btn td-buy" style={{ width: 64, minHeight: 36 }} onClick={() => go(h)}>Go</button></div>)}</div>}
-        <div className="td-mapwrap"><canvas ref={cv} className="td-mapcv" aria-label="Map of NCR" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={e => ptr.current.delete(e.pointerId)} />
+        <div className="td-mapwrap"><canvas ref={cv} className="td-mapcv" aria-label="Map of the town" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={e => ptr.current.delete(e.pointerId)} />
             <div className="td-zoom"><button type="button" aria-label="Zoom in" onClick={() => zoom(1.6)}>+</button><button type="button" aria-label="Zoom out" onClick={() => zoom(1 / 1.6)}>−</button><button type="button" aria-label="Centre on me" onClick={() => { st.current.follow = true; draw(); }}>◎</button></div></div>
         {pin && <div className="td-note">📍 {pin.label.replace(/^[^\w]+/, "")}<button type="button" className="td-btn td-buy" onClick={() => go(pin)}>Navigate here</button></div>}
         {handle.current?.snapshot().dest && <button type="button" className="td-btn td-red" onClick={() => { handle.current?.clearDest(); draw(); }}>Stop navigation</button>}
@@ -506,7 +506,7 @@ function Game() {
     const curVal = (m: Mission) => { const x = sRef.current; const v = m.key === 'homes' ? x.homes.length : m.key === 'visits' ? x.visits.length : m.key === 'level' ? levelOf(x.xp + pend.current.xp)[0] : (x.stats[m.key] || 0) + (pend.current.stats[m.key] || 0); return m.abs ? v : v - (x.base[m.key] || 0); };
     const storyPanel = () => {
         const ch = CHAPTERS[s.chapter];
-        if (!ch) return <div className="td-note">🎉 You finished the whole story, {s.name}! You are an NCR hero. Keep playing in free roam.</div>;
+        if (!ch) return <div className="td-note">🎉 You finished the whole story, {s.name}! You are a town hero. Keep playing in free roam.</div>;
         const done = ch.missions.every(m => curVal(m) >= m.target);
         return <div className="td-list"><div className="td-small">Chapter {s.chapter + 1} of {CHAPTERS.length}</div><h3 style={{ margin: 0 }}>{ch.emoji} {ch.title}</h3><p style={{ margin: 0 }}>{ch.story}</p>
             {ch.missions.map(m => { const v = Math.max(0, Math.min(m.target, Math.floor(curVal(m)))); return <div key={m.text} className="td-goal"><span className="td-tick">{v >= m.target ? '✅' : '⬜'}</span><div style={{ flex: 1 }}><strong>{m.text}</strong><div className="td-bar"><i style={{ width: `${(v / m.target) * 100}%` }} /></div><div className="td-small">{v} / {m.target}</div></div></div>; })}
@@ -599,7 +599,7 @@ function Game() {
         </div>
         {menu && <div className="td-menu" role="dialog" aria-label="Menu">
             <div className="td-menucard">
-                {menu === 'main' && <><h2>🚗 Tiny Town Drive: NCR</h2><p className="td-small">Hi {s.name}! Pretend coins only.</p>
+                {menu === 'main' && <><h2>🚗 Tiny Town Drive</h2><p className="td-small">Hi {s.name}! Pretend coins only.</p>
                     <button type="button" className="td-btn td-buy" onClick={() => setMenu(null)}>▶ Play</button>
                     <button type="button" className="td-btn" onClick={() => setMenu('story')}>📖 Story mode</button>
                     <button type="button" className="td-btn" onClick={() => setMenu(null)}>🚗 Free roam</button>
@@ -657,7 +657,7 @@ function Game() {
 export function App() {
     if (PLAY) return <div className="td-play"><Game /></div>;
     return <FileCard>
-        <Header title="Tiny Town Drive: NCR" fact="Play money only, nothing real is bought" intro="Drive, walk or cycle around NCR built from real OpenStreetMap roads. Take jobs, chase the cheeky cake car, buy cars and houses with pretend coins, and dress your character." />
+        <Header title="Tiny Town Drive" fact="Play money only, nothing real is bought" intro="Drive, walk or cycle around town on streets built from a real city's OpenStreetMap roads. Take jobs, chase the cheeky cake car, buy cars and houses with pretend coins, and dress your character." />
         <Game />
         <Group label="How to play" heading>
             <NumberedList items={[
@@ -672,4 +672,3 @@ export function App() {
         <Closing>Roads and place names: © OpenStreetMap contributors (ODbL), simplified and squeezed to a smaller city. Houses in the 3D world and in the phone Homes app are made up and drawn for this game. Coins are pretend and nothing here costs real money.</Closing>
     </FileCard>;
 }
-
