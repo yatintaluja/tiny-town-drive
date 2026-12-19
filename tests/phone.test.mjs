@@ -43,6 +43,15 @@ after(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
+async function startMenu() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.goto(baseUrl, { waitUntil: 'load' });
+  await page.waitForSelector('.td-menu', { timeout: 15000 });
+  return { page, errors };
+}
+
 async function startGame() {
   // isMobile matters: without it the page lays out at a desktop width and every
   // phone measurement below would be taken at the wrong size.
@@ -142,5 +151,32 @@ test('holding GO moves the car', async () => {
   const moved = Math.hypot(during.x - before.x, during.y - before.y);
   assert.ok(moved > 20, `holding GO for 1.8s moved the car ${Math.round(moved)} game units`);
   assert.deepEqual(errors, [], 'the page threw while driving');
+  await page.close();
+});
+
+test('the start menu offers the six ways into the game', async () => {
+  // Present, not behaviour: if a way in disappears, this fails before any of the
+  // behaviour tests get a chance to explain why nothing could be started.
+  const { page, errors } = await startMenu();
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.td-menu button')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
+  for (const want of ['Play', 'Story mode', 'Free roam', 'Car picker', 'Save game', 'Settings']) {
+    assert.ok(labels.some((l) => l.includes(want)), `the start menu no longer offers "${want}": ${labels.join(', ')}`);
+  }
+  assert.deepEqual(errors, [], 'the page threw while showing the start menu');
+  await page.close();
+});
+
+test('the toolbar still holds every tool', async () => {
+  // Present: the fourteen tools are the game's controls, and the behaviour tests
+  // below only prove the ones they drive. This one notices a tool going missing.
+  const { page, errors } = await startGame();
+  await page.getByRole('button', { name: 'Toolbar' }).tap();
+  await page.waitForTimeout(400);
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.td-bar2 button')].map((b) => (b.getAttribute('aria-label') || b.innerText).trim()));
+  assert.equal(labels.length, 14, `the toolbar should hold fourteen tools, it holds ${labels.length}: ${labels.join(', ')}`);
+  for (const want of ['Menu', 'Car radio', 'Change weather', 'Save game', 'Phone', 'Tilt steering']) {
+    assert.ok(labels.some((l) => l === want), `the toolbar lost "${want}": ${labels.join(', ')}`);
+  }
+  assert.deepEqual(errors, [], 'the page threw while opening the toolbar');
   await page.close();
 });
