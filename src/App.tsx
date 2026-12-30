@@ -599,7 +599,7 @@ function Game() {
         </div>
         {menu && <div className="td-menu" role="dialog" aria-label="Menu">
             <div className="td-menucard">
-                {menu === 'main' && <><h2>🚗 Tiny Town Drive</h2><p className="td-small">Hi {s.name}! Pretend coins only.</p>
+                {menu === 'main' && <><h2>🚗 Tiny Town Drive</h2><p className="td-small">Hi {s.name}! Pretend coins only. No ads, no chat, nothing to buy.</p>
                     <button type="button" className="td-btn td-buy" onClick={() => setMenu(null)}>▶ Play</button>
                     <button type="button" className="td-btn" onClick={() => setMenu('story')}>📖 Story mode</button>
                     <button type="button" className="td-btn" onClick={() => setMenu(null)}>🚗 Free roam</button>
@@ -654,10 +654,48 @@ function Game() {
     </div>;
 }
 
+
+// Animated town strip: the system at the top, not decoration. Houses, road and
+// a car that actually travels it, so a child reads "drive here" before any words.
+function TownHero() {
+    return <div className="td-hero" aria-hidden="true">
+        <svg viewBox="0 0 1200 132" preserveAspectRatio="xMidYMid slice" role="presentation">
+            <circle className="td-hero-sun" cx="1108" cy="30" r="17" />
+            <g className="td-hero-cloud td-hero-cloud-a"><ellipse cx="180" cy="26" rx="38" ry="11" /><ellipse cx="210" cy="20" rx="26" ry="10" /></g>
+            <g className="td-hero-cloud td-hero-cloud-b"><ellipse cx="700" cy="18" rx="32" ry="9" /><ellipse cx="726" cy="13" rx="21" ry="8" /></g>
+            <g className="td-hero-houses">
+                <g><rect x="40" y="58" width="56" height="42" rx="3" fill="#f2c46b" /><polygon points="34,60 68,38 102,60" fill="#c96f4a" /><rect x="61" y="76" width="14" height="24" fill="#7a5a44" /><rect x="47" y="66" width="10" height="9" fill="#fff8ea" /><rect x="79" y="66" width="10" height="9" fill="#fff8ea" /></g>
+                <g><rect x="150" y="44" width="48" height="56" rx="3" fill="#8fc7e8" /><polygon points="144,46 174,28 204,46" fill="#5f7f9a" /><rect x="167" y="78" width="14" height="22" fill="#486581" /><rect x="158" y="54" width="9" height="9" fill="#fff8ea" /><rect x="181" y="54" width="9" height="9" fill="#fff8ea" /></g>
+                <g><rect x="252" y="62" width="62" height="38" rx="3" fill="#b8d99a" /><polygon points="246,64 283,44 320,64" fill="#8a6a4f" /><rect x="275" y="78" width="15" height="22" fill="#7a5a44" /><rect x="260" y="70" width="11" height="9" fill="#fff8ea" /><rect x="295" y="70" width="11" height="9" fill="#fff8ea" /></g>
+                <g><rect x="470" y="52" width="54" height="48" rx="3" fill="#f2c46b" /><polygon points="464,54 497,34 530,54" fill="#c96f4a" /><rect x="489" y="78" width="15" height="22" fill="#7a5a44" /><rect x="478" y="62" width="10" height="9" fill="#fff8ea" /><rect x="506" y="62" width="10" height="9" fill="#fff8ea" /></g>
+                <g><rect x="800" y="52" width="54" height="48" rx="3" fill="#e8a2a2" /><polygon points="794,54 827,34 860,54" fill="#a44a2a" /><rect x="819" y="78" width="15" height="22" fill="#7a5a44" /><rect x="808" y="62" width="10" height="9" fill="#fff8ea" /><rect x="836" y="62" width="10" height="9" fill="#fff8ea" /></g>
+                <g><rect x="910" y="64" width="60" height="36" rx="3" fill="#c9b8e8" /><polygon points="904,66 940,47 976,66" fill="#5f7f9a" /><rect x="932" y="80" width="15" height="20" fill="#5b4a7a" /><rect x="918" y="72" width="10" height="8" fill="#fff8ea" /><rect x="952" y="72" width="10" height="8" fill="#fff8ea" /></g>
+                <g><rect x="1024" y="58" width="52" height="42" rx="3" fill="#b8d99a" /><polygon points="1018,60 1050,40 1082,60" fill="#8a6a4f" /><rect x="1042" y="78" width="14" height="22" fill="#7a5a44" /><rect x="1031" y="67" width="10" height="9" fill="#fff8ea" /><rect x="1059" y="67" width="10" height="9" fill="#fff8ea" /></g>
+            </g>
+            <g className="td-hero-trees" fill="#4f9b5a">
+                <g><rect x="368" y="78" width="5" height="22" fill="#7a5a44" /><circle cx="370" cy="68" r="17" /></g>
+                <g><rect x="620" y="82" width="5" height="18" fill="#7a5a44" /><circle cx="622" cy="74" r="14" /></g>
+                <g><rect x="738" y="80" width="5" height="20" fill="#7a5a44" /><circle cx="740" cy="70" r="15" /></g>
+            </g>
+            <rect x="0" y="100" width="1200" height="32" fill="#3d4a42" />
+            <line className="td-hero-dashes" x1="0" y1="116" x2="1200" y2="116" />
+            <g className="td-hero-car">
+                <rect x="0" y="92" width="58" height="17" rx="7" fill="#b7791f" />
+                <path d="M11 93 L20 79 H40 L49 93 Z" fill="#0f5e57" />
+                <rect x="23" y="82" width="14" height="9" rx="2" fill="#dff0f7" />
+                <circle className="td-hero-wheel" cx="14" cy="110" r="7" /><circle className="td-hero-wheel" cx="45" cy="110" r="7" />
+                <circle cx="14" cy="110" r="2.6" fill="#f6f1e7" /><circle cx="45" cy="110" r="2.6" fill="#f6f1e7" />
+            </g>
+        </svg>
+        <div className="td-hero-chips"><span>No ads</span><span>No chat</span><span>Play money only</span><span>Nothing to buy</span></div>
+    </div>;
+}
+
 export function App() {
     if (PLAY) return <div className="td-play"><Game /></div>;
     return <FileCard>
-        <Header title="Tiny Town Drive" fact="Play money only, nothing real is bought" intro="Drive, walk or cycle around town on streets built from a real city's OpenStreetMap roads. Take jobs, chase the cheeky cake car, buy cars and houses with pretend coins, and dress your character." />
+        <Header title="Tiny Town Drive" fact="Enter the town. Play first." intro="Drive, walk or cycle on streets built from a real city's OpenStreetMap roads. Take jobs, chase the cheeky cake car, and earn pretend coins. Tap Play in the town below." />
+        <TownHero />
         <Game />
         <Group label="How to play" heading>
             <NumberedList items={[
@@ -669,6 +707,6 @@ export function App() {
                 'Tap Get out to walk, or pick the Bicycle in the Shop to ride one. Walk back to your vehicle and tap Get in.',
             ]} />
         </Group>
-        <Closing>Roads and place names: © OpenStreetMap contributors (ODbL), simplified and squeezed to a smaller city. Houses in the 3D world and in the phone Homes app are made up and drawn for this game. Coins are pretend and nothing here costs real money.</Closing>
+        <Closing>Roads and place names: © OpenStreetMap contributors (ODbL), simplified and squeezed to a smaller city. Houses in the 3D world and in the phone Homes app are made up and drawn for this game. Coins are pretend and nothing here costs real money. Built by <a href="https://yatintaluja.com/">Yatin Taluja</a>.</Closing>
     </FileCard>;
 }
