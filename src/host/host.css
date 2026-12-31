@@ -193,3 +193,57 @@ body {
         font-size: 22px;
     }
 }
+
+/* ---- Light / Dark / Auto (Operator Notebook, design-tokens v1.0.0) ----
+   Same control, variable names and dark palette on every surface. Light is
+   the original design, untouched. Dark is designed from the same notebook:
+   deep green-ink paper, warm ivory text, sage/clay/gold lifted for AA. */
+:root {
+    --bg: var(--ds-page);
+    --surface: #fffaf0;
+    --ink: var(--ds-ink);
+    --muted: var(--ds-ink-2);
+    --line: var(--ds-hairline);
+    --accent: #14707a;
+    --accent-ink: #fffaf0;
+    --clay: #a44a2a;
+    --sage: #7d9b76;
+    --gold: #e3b341;
+}
+[data-theme="dark"] {
+    --ds-page: #12160f;
+    --ds-ink: #e9e3d3;
+    --ds-ink-2: #aeb8a4;
+    --ds-hairline: #3a4433;
+    --surface: #1b2119;
+    --accent: #a9c9a1;
+    --accent-ink: #14200f;
+    --clay: #f09a76;
+    --sage: #a9c9a1;
+}
+.themepick-row { display: flex; justify-content: flex-end; margin: 0 0 14px; }
+.themepick {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border: 1px solid var(--line); border-radius: 1000px; background: var(--surface);
+}
+.themepick button {
+    font: inherit; font-size: .8rem; font-weight: 600; min-height: 44px; min-width: 52px;
+    padding: .2rem .8rem; border: 0; border-radius: 1000px;
+    background: transparent; color: var(--ink); cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+.themepick button:hover { background: rgba(125, 155, 118, .18); }
+.themepick button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.themepick button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    .themepick button { transition: none; }
+}
+[data-theme="dark"] body { background-color: var(--ds-page); }
+[data-theme="dark"] .file-button { background: var(--surface); border-color: #4a5741; color: var(--ds-ink); }
+[data-theme="dark"] .file-button-loud {
+    background: linear-gradient(180deg, #ffcf4d, #f2a007);
+    border-color: #2b2118; color: #2b2118;
+}
+[data-theme="dark"] .file-close { background: var(--surface); border-color: #4a5741; color: var(--ds-ink); }
+[data-theme="dark"] .file-button:focus-visible,
+[data-theme="dark"] .file-close:focus-visible { outline-color: var(--gold); }

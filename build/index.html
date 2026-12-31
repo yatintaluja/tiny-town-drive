@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f1e7">
+<script>
+(function(){try{
+  var p=localStorage.getItem('tiny-town-theme')||'auto';
+  var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.style.colorScheme=dark?'dark':'light';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f6f1e7');
+}catch(e){}})();
+</script>
 <title>Tiny Town Drive</title>
 <meta name="description" content="A kid-safe 3D driving game on the real street layout of an Indian city. Play money only.">
   <script type="module" crossorigin src="./city.js"></script>

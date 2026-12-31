@@ -275,3 +275,42 @@ html[data-short="1"] .td-hero-chips { display:none; }
   .td-hero-car{transform:translateX(560px)}
   .td-menucard .td-btn,.td-app{transition:none}
 }
+
+/* ---- Dark mode: chrome, hero, menus, phone and HUD only.
+   The canvas town and its day/night scene lighting are untouched. ---- */
+[data-theme="dark"]{--tt-paper:#12160f;--tt-ink:#e9e3d3;--tt-marigold:#e3b341;--tt-clay:#f09a76;--tt-sage:#243325}
+[data-theme="dark"] .td-hero{border-color:#3a4433;background:linear-gradient(#16241f 0%,#1b2119 72%,#232b20 100%);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+[data-theme="dark"] .td-hero-cloud{fill:rgba(43,58,46,.92)}
+[data-theme="dark"] .td-hero-chips span{background:rgba(27,33,25,.94);border-color:#3a4433;color:#e9e3d3}
+[data-theme="dark"] .td-stage{border-color:#3a4433;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+[data-theme="dark"] .td-menucard{background:linear-gradient(180deg,#1b2119,#12160f);border-color:#3a4433;color:#e9e3d3}
+[data-theme="dark"] .td-menucard h2{color:#e9e3d3}
+[data-theme="dark"] .td-menucard .td-btn.td-buy{background:#0f5e57;color:#fff;box-shadow:0 6px 0 #062e2a}
+[data-theme="dark"] .td-btn{background:#232b20;color:#e9e3d3}
+[data-theme="dark"] .td-btn[data-on="true"]{background:#0f5e57;color:#fff}
+[data-theme="dark"] .td-buy{background:#f0c75e;color:#4a3600}
+[data-theme="dark"] .td-red{background:#b42318;color:#fff}
+[data-theme="dark"] .td-tab{background:#1b2119;color:#e9e3d3;border-color:#3a4433}
+[data-theme="dark"] .td-tab.is-on{background:#a9c9a1;color:#14200f}
+[data-theme="dark"] .td-bar2 .td-tab{background:rgba(27,33,25,.92);color:#e9e3d3}
+[data-theme="dark"] .td-toast{background:#1b2119;color:#e9e3d3;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+[data-theme="dark"] .td-phone{background:#12160f;color:#e9e3d3}
+[data-theme="dark"] .td-app,[data-theme="dark"] .td-job,[data-theme="dark"] .td-goal,[data-theme="dark"] .td-row,[data-theme="dark"] .td-item,[data-theme="dark"] .td-housecard,[data-theme="dark"] .td-photo{background:#1b2119;color:#e9e3d3;border-color:#3a4433}
+[data-theme="dark"] .td-shop{background:#1b2119;border-color:#3a4433}
+[data-theme="dark"] .td-note{background:#3a2f16;color:#f2d492}
+[data-theme="dark"] .td-money{color:#e3b341}
+[data-theme="dark"] .td-input{background:#12160f;color:#e9e3d3;border-color:#3a4433}
+[data-theme="dark"] .td-bar{background:#232b20}
+[data-theme="dark"] .td-mem{background:#232b20}
+[data-theme="dark"] .td-mapcv{background:#1a2018}
+[data-theme="dark"] .td-zoom button{background:#1b2119;color:#e9e3d3}
+[data-theme="dark"] .td-go{background:#0f5e57!important}
+[data-theme="dark"] .td-brake{background:#a44a2a!important}
+[data-theme="dark"] .file-step-n{background:#243325;color:#a9c9a1}
+[data-theme="dark"] .file-closing a{color:#8fc7b8}
+[data-theme="dark"] button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* theme pick inside the menu card sits clear of the drive pads */
+.td-menucard .themepick-row{justify-content:center;margin:2px 0 0}
+@media (prefers-reduced-motion: reduce){
+  .td-menucard .td-btn,.td-app{transition:none}
+}
