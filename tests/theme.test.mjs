@@ -40,12 +40,12 @@ async function open(colorScheme) {
   // are network state, not page errors; everything else must be clean.
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(baseUrl, { waitUntil: 'load' });
-  await page.waitForSelector('.themepick button', { timeout: 15000 });
+  await page.waitForSelector('.theme-toggle button', { timeout: 15000 });
   return { context, page, errors };
 }
 const theme = (page) => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
 const pressed = (page) => page.evaluate(() =>
-  [...document.querySelector('.themepick').querySelectorAll('button')]
+  [...document.querySelector('.theme-toggle').querySelectorAll('button')]
     .filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.textContent.trim()));
 
 test('auto follows prefers-color-scheme both ways', async () => {
@@ -61,15 +61,17 @@ test('auto follows prefers-color-scheme both ways', async () => {
 
 test('a pick persists across reload and beats the system scheme', async () => {
   const { context, page, errors } = await open('dark');
-  await page.locator('.themepick button[data-theme-pref="light"]').first().click();
+  await page.locator('.theme-toggle button[data-theme-choice="light"]').first().click();
   assert.equal(await theme(page), 'light');
   await page.reload({ waitUntil: 'load' });
-  await page.waitForSelector('.themepick button');
+  await page.waitForSelector('.theme-toggle button');
   assert.equal(await theme(page), 'light', 'light pick did not persist');
   assert.deepEqual(await pressed(page), ['Light']);
-  await page.locator('.themepick button[data-theme-pref="dark"]').first().click();
+  assert.match(await page.evaluate(() => document.cookie), /theme=light/, 'choice cookie not set');
+  assert.equal(await page.evaluate(() => localStorage.getItem('theme')), 'light');
+  await page.locator('.theme-toggle button[data-theme-choice="dark"]').first().click();
   await page.reload({ waitUntil: 'load' });
-  await page.waitForSelector('.themepick button');
+  await page.waitForSelector('.theme-toggle button');
   assert.equal(await theme(page), 'dark', 'dark pick did not persist');
   assert.deepEqual(errors, []);
   await context.close();
@@ -79,8 +81,8 @@ test('toggle is a 44px target clear of the game stage, text meets AA', async () 
   for (const scheme of ['light', 'dark']) {
     const { context, page } = await open(scheme);
     const check = await page.evaluate((stageSel) => {
-      const btns = [...document.querySelector('.themepick').querySelectorAll('button')];
-      const pick = document.querySelector('.themepick').getBoundingClientRect();
+      const btns = [...document.querySelector('.theme-toggle').querySelectorAll('button')];
+      const pick = document.querySelector('.theme-toggle').getBoundingClientRect();
       const stage = document.querySelector(stageSel)?.getBoundingClientRect();
       const overlap = stage ? Math.max(0, Math.min(pick.bottom, stage.bottom) - Math.max(pick.top, stage.top)) : 0;
       const lum = (rgb) => {

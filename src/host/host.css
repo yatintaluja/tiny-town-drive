@@ -194,56 +194,42 @@ body {
     }
 }
 
-/* ---- Light / Dark / Auto (Operator Notebook, design-tokens v1.0.0) ----
-   Same control, variable names and dark palette on every surface. Light is
-   the original design, untouched. Dark is designed from the same notebook:
-   deep green-ink paper, warm ivory text, sage/clay/gold lifted for AA. */
-:root {
-    --bg: var(--ds-page);
-    --surface: #fffaf0;
-    --ink: var(--ds-ink);
-    --muted: var(--ds-ink-2);
-    --line: var(--ds-hairline);
-    --accent: #14707a;
-    --accent-ink: #fffaf0;
-    --clay: #a44a2a;
-    --sage: #7d9b76;
-    --gold: #e3b341;
+/* ---- Operator Notebook theme v1.1.0 (design-tokens theme.css, verbatim
+   variables; THEME-SPEC-2026-12-31). Light is the original design, kept
+   intact. Dark is the deep-teal console alternate. Same toggle everywhere.
+   Toggle buttons keep the 44px target minimum. ---- */
+:root{
+ color-scheme:light;
+ --bg:#F6F1E7;--bg2:#F1E9D8;--panel:#FFFBF2;--panel2:#FFFBF2;
+ --ink:#211D18;--teal:#173F3B;--muted:#5C554B;--faint:#6B645A;
+ --line:rgba(33,29,24,.18);--line2:rgba(33,29,24,.10);
+ --amber:#B7791F;--marigold:#B7791F;--gold:#E3B341;--clay:#A44A2A;--sage:#4E7D3A;--sage-wash:#DCE8D8;--mint:#2F5D5A;--sky:#356D84;
+ --serif:Georgia,"Times New Roman",serif;
+ --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-[data-theme="dark"] {
-    --ds-page: #12160f;
-    --ds-ink: #e9e3d3;
-    --ds-ink-2: #aeb8a4;
-    --ds-hairline: #3a4433;
-    --surface: #1b2119;
-    --accent: #a9c9a1;
-    --accent-ink: #14200f;
-    --clay: #f09a76;
-    --sage: #a9c9a1;
+[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#060F0E;--bg2:#0A1A17;--panel:#0C1F1B;--panel2:#10261F;
+ --ink:#F3EAD8;--teal:#35C4A8;--muted:#A9BBAE;--faint:#71857A;
+ --line:rgba(243,234,216,.14);--line2:rgba(243,234,216,.08);
+ --amber:#E8A33D;--marigold:#E8A33D;--gold:#E8A33D;--clay:#E0683C;--sage:#8FBF7F;--sage-wash:#14301F;--mint:#35C4A8;--sky:#7FB4C7;
+ --ds-page:var(--bg);--ds-ink:var(--ink);--ds-ink-2:var(--muted);--ds-hairline:rgba(243,234,216,.14);
 }
-.themepick-row { display: flex; justify-content: flex-end; margin: 0 0 14px; }
-.themepick {
-    display: inline-flex; gap: 2px; padding: 3px;
-    border: 1px solid var(--line); border-radius: 1000px; background: var(--surface);
+body{transition:background-color .35s ease,color .35s ease}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:4px}
+[data-theme="dark"] :focus-visible{outline-color:var(--amber)}
+.theme-toggle-row{display:flex;justify-content:flex-end;margin:0 0 14px}
+.theme-toggle{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
+.theme-toggle button{font-family:var(--mono);font-size:12.5px;color:var(--muted);background:transparent;
+ border:0;border-radius:999px;padding:8px 13px;min-height:44px;min-width:52px;cursor:pointer;
+ transition:color .2s,background .2s}
+.theme-toggle button:hover{color:var(--ink)}
+.theme-toggle button[aria-pressed="true"]{background:var(--teal);color:#FFFBF2;font-weight:700}
+[data-theme="dark"] .theme-toggle button[aria-pressed="true"]{background:var(--amber);color:#1A1206}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
-.themepick button {
-    font: inherit; font-size: .8rem; font-weight: 600; min-height: 44px; min-width: 52px;
-    padding: .2rem .8rem; border: 0; border-radius: 1000px;
-    background: transparent; color: var(--ink); cursor: pointer;
-    transition: background .15s ease, color .15s ease;
-}
-.themepick button:hover { background: rgba(125, 155, 118, .18); }
-.themepick button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.themepick button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-    .themepick button { transition: none; }
-}
-[data-theme="dark"] body { background-color: var(--ds-page); }
-[data-theme="dark"] .file-button { background: var(--surface); border-color: #4a5741; color: var(--ds-ink); }
-[data-theme="dark"] .file-button-loud {
-    background: linear-gradient(180deg, #ffcf4d, #f2a007);
-    border-color: #2b2118; color: #2b2118;
-}
-[data-theme="dark"] .file-close { background: var(--surface); border-color: #4a5741; color: var(--ds-ink); }
-[data-theme="dark"] .file-button:focus-visible,
-[data-theme="dark"] .file-close:focus-visible { outline-color: var(--gold); }
+[data-theme="dark"] .file-button{background:var(--panel);border-color:rgba(243,234,216,.28);color:var(--ink)}
+[data-theme="dark"] .file-button-loud{background:linear-gradient(180deg,#ffcf4d,#f2a007);border-color:#2b2118;color:#2b2118}
+[data-theme="dark"] .file-close{background:var(--panel);border-color:rgba(243,234,216,.28);color:var(--ink)}

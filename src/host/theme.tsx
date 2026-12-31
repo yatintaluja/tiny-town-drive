@@ -1,49 +1,66 @@
-// Light / Dark / Auto theme pick, shared across yatintaluja.com surfaces.
-// Constant design (Operator Notebook, design-tokens v1.0.0): same control,
-// same variable names, same dark palette on every site. The inline script in
+// Light / Dark / Auto theme toggle, identical on every yatintaluja.com surface.
+// Operator Notebook theme v1.1.0 (design-tokens, THEME-SPEC-2026-12-31):
+// same markup, variables and dark palette everywhere. The inline script in
 // index.html applies the stored choice before first paint, so there is no
 // flash; this component keeps it in step afterwards. Auto follows
-// prefers-color-scheme live. Only page chrome, menus and HUD are themed:
-// the game canvas and its scene lighting are never touched.
+// prefers-color-scheme live. Choice persists in a cookie on
+// .yatintaluja.com (host-only off-domain) plus localStorage "theme".
+// Only page chrome, menus and HUD are themed: the game canvas and its scene
+// lighting are never touched.
 import React, { useEffect, useState } from 'react';
 
-export type ThemePref = 'light' | 'dark' | 'auto';
+export type ThemeChoice = 'light' | 'dark' | 'auto';
 
-const DARK_THEME_COLOR = '#12160f';
 const EVENT = 'operator-theme-change';
 
-function storedPref(key: string): ThemePref {
+function storedChoice(): ThemeChoice {
     try {
-        const p = window.localStorage.getItem(key);
+        const m = document.cookie.match(/(?:^|; )theme=(light|dark|auto)(?:;|$)/);
+        if (m) return m[1] as ThemeChoice;
+        const p = window.localStorage.getItem('theme');
         if (p === 'light' || p === 'dark' || p === 'auto') return p;
     } catch { /* storage blocked: fall through to auto */ }
     return 'auto';
 }
 
-export function applyTheme(pref: ThemePref, lightThemeColor: string) {
-    const dark = pref === 'dark'
-        || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+export function applyTheme(choice: ThemeChoice) {
+    const dark = choice === 'dark'
+        || (choice === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     const root = document.documentElement;
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
-    root.setAttribute('data-theme-pref', pref);
+    root.setAttribute('data-theme-choice', choice);
     root.style.colorScheme = dark ? 'dark' : 'light';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? DARK_THEME_COLOR : lightThemeColor);
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'theme-color');
+        document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', dark ? '#060F0E' : '#F6F1E7');
 }
 
-export function ThemePick({ storageKey, lightThemeColor }: { storageKey: string; lightThemeColor: string }) {
-    const [pref, setPref] = useState<ThemePref>(() => {
-        const p = document.documentElement.getAttribute('data-theme-pref');
-        return p === 'light' || p === 'dark' || p === 'auto' ? p : storedPref(storageKey);
+function persist(choice: ThemeChoice) {
+    try {
+        const domain = /(^|\.)yatintaluja\.com$/.test(window.location.hostname)
+            ? '; domain=.yatintaluja.com' : '';
+        document.cookie = `theme=${choice}; path=/; max-age=31536000; SameSite=Lax${domain}`;
+    } catch { /* cookie blocked: localStorage below still applies */ }
+    try { window.localStorage.setItem('theme', choice); } catch { /* keep for this visit */ }
+}
+
+export function ThemeToggle() {
+    const [choice, setChoice] = useState<ThemeChoice>(() => {
+        const c = document.documentElement.getAttribute('data-theme-choice');
+        return c === 'light' || c === 'dark' || c === 'auto' ? c : storedChoice();
     });
 
     useEffect(() => {
-        applyTheme(pref, lightThemeColor);
+        applyTheme(choice);
         const media = window.matchMedia('(prefers-color-scheme: dark)');
-        const onMedia = () => { if (pref === 'auto') applyTheme('auto', lightThemeColor); };
+        const onMedia = () => { if (choice === 'auto') applyTheme('auto'); };
         const onSync = (e: Event) => {
-            const next = (e as CustomEvent<ThemePref>).detail;
-            if (next && next !== pref) setPref(next);
+            const next = (e as CustomEvent<ThemeChoice>).detail;
+            if (next && next !== choice) setChoice(next);
         };
         media.addEventListener?.('change', onMedia);
         window.addEventListener(EVENT, onSync);
@@ -51,29 +68,29 @@ export function ThemePick({ storageKey, lightThemeColor }: { storageKey: string;
             media.removeEventListener?.('change', onMedia);
             window.removeEventListener(EVENT, onSync);
         };
-    }, [pref, lightThemeColor]);
+    }, [choice]);
 
-    const pick = (next: ThemePref) => {
-        try { window.localStorage.setItem(storageKey, next); } catch { /* keep for this visit */ }
-        setPref(next);
-        window.dispatchEvent(new CustomEvent<ThemePref>(EVENT, { detail: next }));
+    const pick = (next: ThemeChoice) => {
+        persist(next);
+        setChoice(next);
+        window.dispatchEvent(new CustomEvent<ThemeChoice>(EVENT, { detail: next }));
     };
 
     return (
-        <div className="themepick-row">
-            <span className="themepick" role="group" aria-label="Colour theme">
-                {(['light', 'dark', 'auto'] as ThemePref[]).map(p => (
+        <div className="theme-toggle-row">
+            <div className="theme-toggle" role="group" aria-label="Colour theme">
+                {(['light', 'dark', 'auto'] as ThemeChoice[]).map(c => (
                     <button
-                        key={p}
+                        key={c}
                         type="button"
-                        data-theme-pref={p}
-                        aria-pressed={pref === p}
-                        onClick={() => pick(p)}
+                        data-theme-choice={c}
+                        aria-pressed={choice === c}
+                        onClick={() => pick(c)}
                     >
-                        {p === 'light' ? 'Light' : p === 'dark' ? 'Dark' : 'Auto'}
+                        {c === 'light' ? 'Light' : c === 'dark' ? 'Dark' : 'Auto'}
                     </button>
                 ))}
-            </span>
+            </div>
         </div>
     );
 }
