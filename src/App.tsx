@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Closing, FileCard, Group, Header, NumberedList, useLocalState } from './host';
+import { ThemeToggle } from './host/theme';
 import { STREETS } from './streets';
 import { startGame, drawStaticMap, POIS, VILLAS, type CarDef, type Custom, type GameEvent, type GameHandle, type Input, type Job, type Look } from './game';
 
@@ -605,7 +606,7 @@ function Game() {
                     <button type="button" className="td-btn" onClick={() => setMenu(null)}>🚗 Free roam</button>
                     <button type="button" className="td-btn" onClick={() => setMenu('cars')}>🚘 Car picker</button>
                     <button type="button" className="td-btn" onClick={() => setMenu('save')}>💾 Save game</button>
-                    <button type="button" className="td-btn" onClick={() => setMenu('settings')}>⚙️ Settings</button></>}
+                    <button type="button" className="td-btn" onClick={() => setMenu('settings')}>⚙️ Settings</button><ThemeToggle /></>}
                 {menu === 'save' && <div className="td-phonebody" style={{ maxHeight: '75vh' }}><h3 style={{ margin: '0 0 6px' }}>💾 Save game</h3>
                     <div className="td-small">Your phone does not let this page keep a save. So: tap Copy, then paste the code into Notes or a message to yourself. To continue later, paste it below and tap Load.</div>
                     <div className="td-small"><b>Saves:</b> {s.name}, {s.money} coins, {s.xp} XP, cars, homes and clothes.</div>
@@ -694,6 +695,7 @@ function TownHero() {
 export function App() {
     if (PLAY) return <div className="td-play"><Game /></div>;
     return <FileCard>
+        <ThemeToggle />
         <Header title="Tiny Town Drive" fact="Enter the town. Play first." intro="Drive, walk or cycle on streets built from a real city's OpenStreetMap roads. Take jobs, chase the cheeky cake car, and earn pretend coins. Tap Play in the town below." />
         <TownHero />
         <Game />

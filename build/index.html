@@ -2,8 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){try{
+  var m=document.cookie.match(/(?:^|; )theme=(light|dark|auto)(?:;|$)/);
+  var c=m?m[1]:(localStorage.getItem('theme')||'auto');
+  if(c!=='light'&&c!=='dark'&&c!=='auto')c='auto';
+  var dark=c==='dark'||(c==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');
+  r.setAttribute('data-theme-choice',c);
+  r.style.colorScheme=dark?'dark':'light';
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(!meta){meta=document.createElement('meta');meta.setAttribute('name','theme-color');document.head.appendChild(meta);}
+  meta.setAttribute('content',dark?'#060F0E':'#F6F1E7');
+}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F1E7">
 <title>Tiny Town Drive</title>
 <meta name="description" content="A kid-safe 3D driving game on the real street layout of an Indian city. Play money only.">
   <script type="module" crossorigin src="./city.js"></script>
